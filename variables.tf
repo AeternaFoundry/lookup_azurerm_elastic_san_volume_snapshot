@@ -32,6 +32,14 @@ EOT
     ])
     error_message = "[from validate.ElasticSanSnapshotName: must not match ^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$]"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.elastic_san_volume_snapshot_lookup : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.volume_group_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
